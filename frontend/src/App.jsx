@@ -1,25 +1,28 @@
-import ParticleBackground from "./components/ParticleBackground";
-import BlockchainCanvas from "./components/BlockchainCanvas";
-import LoginForm from "./components/LoginForm";
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import BlockchainCanvas from './components/BlockchainCanvas';
+import LoginForm from './components/LoginForm';
+import Home from './components/Home';
+import './App.css'; 
+
+// This component assembles the Login Page layout
+function LoginPage() {
+  return (
+    <>
+      <BlockchainCanvas />
+      <main className="glass-container" role="main" aria-label="Secure login form">
+        <LoginForm />
+      </main>
+    </>
+  );
+}
 
 function App() {
   return (
-    <div className="relative min-h-screen bg-gray-900 font-sans">
-      {/* Particle background */}
-      <ParticleBackground />
-
-      <div className="relative z-10 flex items-center justify-center min-h-screen p-6">
-        <div className="max-w-md w-full rounded-2xl shadow-2xl bg-gray-800 relative overflow-hidden">
-          {/* Blockchain animation behind form */}
-          <BlockchainCanvas />
-
-          {/* Login Form */}
-          <div className="p-8 relative z-10">
-            <LoginForm />
-          </div>
-        </div>
-      </div>
-    </div>
+    <Routes>
+      <Route path="/" element={<LoginPage />} />
+      <Route path="/home" element={<Home />} />
+    </Routes>
   );
 }
 

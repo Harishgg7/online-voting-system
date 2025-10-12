@@ -1,35 +1,50 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginForm() {
+  const navigate = useNavigate();
+
+  // State management
+  const [aadhar, setAadhar] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [otpValues, setOtpValues] = useState(Array(6).fill(""));
   const [error, setError] = useState("");
   const [countdown, setCountdown] = useState(0);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  // Refs for input focus
   const aadharRef = useRef(null);
   const otpRefs = useRef([]);
+  const countdownTimer = useRef(null);
 
+  // Countdown timer effect
   useEffect(() => {
-    let timer;
     if (countdown > 0) {
-      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      countdownTimer.current = setTimeout(() => setCountdown(countdown - 1), 1000);
     }
-    return () => clearTimeout(timer);
+    return () => clearTimeout(countdownTimer.current);
   }, [countdown]);
 
+  // Redirect on success effect
+  useEffect(() => {
+    if (isSuccess) {
+      const redirectTimer = setTimeout(() => navigate('/home'), 2500);
+      return () => clearTimeout(redirectTimer);
+    }
+  }, [isSuccess, navigate]);
+
   const handleAadharSubmit = async () => {
-    const value = aadharRef.current.value;
-    if (!/^\d{12}$/.test(value)) {
+    if (!/^\d{12}$/.test(aadhar)) {
       setError("Please enter a valid 12-digit Aadhaar number.");
       return;
     }
     setError("");
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 1500));
-    setIsOtpSent(true);
     setIsLoading(false);
+    setIsOtpSent(true);
     setCountdown(30);
-    otpRefs.current[0]?.focus();
   };
 
   const handleOtpSubmit = async () => {
@@ -40,30 +55,28 @@ export default function LoginForm() {
     setError("");
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 1500));
-    if (otpValues.join("") === "123456") {
-      // OTP success
-      setIsLoading(false);
-      alert("Verification Successful!"); // Replace with success UI
+    setIsLoading(false);
+    if (otpValues.join("") === "123456") { // Test OTP
+      setIsSuccess(true);
     } else {
       setError("Invalid OTP. Please try again.");
       setOtpValues(Array(6).fill(""));
       otpRefs.current[0]?.focus();
-      setIsLoading(false);
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isLoading) return;
     isOtpSent ? handleOtpSubmit() : handleAadharSubmit();
   };
 
   const handleOtpChange = (index, value) => {
-    if (/^\d?$/.test(value)) {
-      const newOtp = [...otpValues];
-      newOtp[index] = value;
-      setOtpValues(newOtp);
-      if (value && index < 5) otpRefs.current[index + 1]?.focus();
-    }
+    if (!/^\d*$/.test(value)) return; // Allow only digits
+    const newOtp = [...otpValues];
+    newOtp[index] = value;
+    setOtpValues(newOtp);
+    if (value && index < 5) otpRefs.current[index + 1]?.focus();
   };
 
   const handleBackspace = (index, e) => {
@@ -72,54 +85,77 @@ export default function LoginForm() {
     }
   };
 
-  const resendOtp = async () => {
-    if (countdown > 0) return;
+  const handleResendOtp = async () => {
+    if (countdown > 0 || isLoading) return;
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 1500));
     setCountdown(30);
     setIsLoading(false);
+    setError("");
   };
+
+  if (isSuccess) {
+    return (
+      <div className="text-center">
+        <div className="mx-auto h-24 w-24">
+          <svg className="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+            <circle className="checkmark-circle" cx="26" cy="26" r="25"/>
+            <path className="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          </svg>
+        </div>
+        <h2 className="text-2xl font-bold text-white mt-4">Verification Successful!</h2>
+        <p className="text-gray-400 mt-2">Redirecting to the home page...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
-      <h2 className="text-3xl font-bold text-center mb-2">Secure E-Voting Portal</h2>
+      <h2 className="text-3xl font-bold text-center text-white mb-2">Secure E-Voting Portal</h2>
       <p className="text-center text-gray-400 mb-8">Verify your identity to proceed.</p>
 
       <form onSubmit={handleSubmit}>
-        {!isOtpSent && (
-          <div className="mb-6">
+        {!isOtpSent ? (
+          <div className="input-group">
             <input
               type="text"
-              placeholder="Aadhaar Number"
-              maxLength={12}
+              id="aadhar"
+              maxLength="12"
+              placeholder=" "
+              autoComplete="off"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              required
+              value={aadhar}
+              onChange={(e) => setAadhar(e.target.value)}
               ref={aadharRef}
-              className="w-full p-3 rounded-lg bg-gray-700 border border-gray-400 text-white focus:border-blue-500 outline-none"
             />
+            <label htmlFor="aadhar">Aadhaar Number</label>
           </div>
-        )}
-
-        {isOtpSent && (
-          <div className="mb-4">
-            <p className="text-center text-gray-300 mb-3">Enter 6-Digit OTP</p>
-            <div className="flex justify-center space-x-2 mb-2">
+        ) : (
+          <div>
+            <p className="text-center text-gray-300 mb-4">Enter 6-digit OTP sent to your registered mobile number.</p>
+            <div className="otp-inputs">
               {otpValues.map((val, idx) => (
                 <input
                   key={idx}
                   type="text"
-                  maxLength={1}
+                  maxLength="1"
+                  inputMode="numeric"
                   value={val}
                   ref={(el) => (otpRefs.current[idx] = el)}
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleBackspace(idx, e)}
-                  className="w-12 h-12 text-center text-white bg-gray-700 border border-gray-400 rounded-md focus:border-blue-500 outline-none"
+                  onFocus={(e) => e.target.select()}
+                  className="otp-input"
                 />
               ))}
             </div>
-            <div className="text-right mb-2">
+            <div className="text-right mb-4">
               <button
                 type="button"
-                onClick={resendOtp}
-                disabled={countdown > 0}
+                onClick={handleResendOtp}
+                disabled={countdown > 0 || isLoading}
                 className="text-sm text-blue-400 hover:underline disabled:text-gray-500 disabled:no-underline"
               >
                 {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}
@@ -128,14 +164,14 @@ export default function LoginForm() {
           </div>
         )}
 
-        {error && <p className="text-red-400 text-sm mb-4 text-center">{error}</p>}
+        {error && <p className="error">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full bg-blue-600 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-all"
-        >
-          {isOtpSent ? "Verify & Proceed" : "Send OTP"}
+        <button type="submit" disabled={isLoading}>
+          {isLoading ? (
+            <div className="spinner active" role="status" aria-label="Loading"></div>
+          ) : (
+            isOtpSent ? "Verify & Proceed" : "Send OTP"
+          )}
         </button>
       </form>
     </div>
