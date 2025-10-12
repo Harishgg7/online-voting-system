@@ -6,14 +6,14 @@ export default function BlockchainCanvas() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return; // Guard against null canvas
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     let blocks = [];
     let animationFrameId;
 
     const resizeCanvas = () => {
       const container = canvas.parentElement;
-      if (!container) return; // Guard against null parent
+      if (!container) return;
       canvas.width = container.offsetWidth;
       canvas.height = container.offsetHeight;
       initBlocks();
@@ -63,19 +63,17 @@ export default function BlockchainCanvas() {
 
     window.addEventListener("resize", resizeCanvas);
 
-    // Cleanup function
     return () => {
       window.removeEventListener("resize", resizeCanvas);
       cancelAnimationFrame(animationFrameId);
     };
-  }, []); // Empty dependency array ensures this runs only once
+  }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      id="blockchain-canvas"
-      className="absolute top-0 left-0 w-full h-full z-0 opacity-15"
-    ></canvas>
-  );
+ return (
+  <canvas
+    ref={canvasRef}
+    className="absolute top-0 left-0 w-full h-full z-0 opacity-15"
+    style={{ pointerEvents: "none" }}
+  ></canvas>
+);
 }
-
