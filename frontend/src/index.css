@@ -21,7 +21,7 @@ body, html, #root, .app-root {
   position: relative;
   background: rgba(15, 23, 42, 0.7);
   border-radius: 1rem;
-  padding: 1.5rem 1.5rem;
+  padding: 1rem 1rem;
   box-shadow: 0 8px 32px rgba(31, 41, 55, 0.8);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -30,6 +30,12 @@ body, html, #root, .app-root {
   max-width: 420px;
   width: 100%;
   animation: fadeIn 1.5s ease-out forwards;
+  color: #fff;
+}
+.glass-container h2,
+.glass-container p,
+.glass-container label {
+  color: #fff !important;
 }
 
 @keyframes fadeIn {
@@ -44,9 +50,10 @@ body, html, #root, .app-root {
 }
 .input-group input {
   width: 100%;
+  box-sizing: border-box;
   font-size: 1rem;
   padding: 1.15rem 1rem 0.5rem 1rem;
-  background: rgba(15, 23, 42, 0.3); /* add subtle glassy box effect */
+  background: rgba(15, 23, 42, 0.3);
   border: 2px solid #475569;
   border-radius: 0.75rem;
   color: #f8fafc;
@@ -74,6 +81,33 @@ body, html, #root, .app-root {
   transition: all 0.3s ease;
 }
 
+/* OTP input container and fields */
+.otp-inputs {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 350px;
+  margin: 0 auto 2.5rem auto;
+  padding: 0 10px;
+}
+.otp-input {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.5rem;
+  color: #e0e7ff;
+  background: rgba(30, 41, 59, 0.5);
+  border: 2px solid #475569;
+  border-radius: 0.5rem;
+  text-align: center;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.otp-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 10px #3b82f6aa;
+  outline: none;
+}
+
 /* Button styles */
 button {
   background: #3b82f6;
@@ -88,6 +122,9 @@ button {
   transition: background-color 0.3s ease, box-shadow 0.3s ease;
   min-height: 52px;
 }
+button[type="submit"] {
+  margin-bottom: 1.25rem;
+}
 button:hover:not(:disabled) {
   background: #2563eb;
   box-shadow: 0 0 12px #2563ebaa;
@@ -98,6 +135,25 @@ button:disabled {
   box-shadow: none;
 }
 
+/* Resend OTP specific rounded button */
+.resend-btn {
+  display: block;
+  margin: 0 auto;
+  background: #64748b;
+  color: #fff;
+  border-radius: 0.75rem;
+  padding: 0.75rem 2rem;
+  font-weight: 700;
+  box-shadow: none;
+  text-align: center;
+  font-size: 1.125rem;
+  border: none;
+}
+.resend-btn:disabled {
+  background: #475569;
+  color: #d1d5db;
+}
+
 /* Error message */
 .error {
   color: #ef4444;
@@ -106,29 +162,6 @@ button:disabled {
   margin-bottom: 1rem;
   min-height: 1.2rem;
   text-align: center;
-}
-
-/* OTP input container and fields */
-.otp-inputs {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-}
-.otp-input {
-  width: 3.5rem;
-  height: 3.5rem;
-  font-size: 1.5rem;
-  color: #e0e7ff;
-  background: rgba(30, 41, 59, 0.5);
-  border: 2px solid #475569;
-  border-radius: 0.5rem;
-  text-align: center;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-.otp-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 10px #3b82f6aa;
-  outline: none;
 }
 
 /* Success Checkmark Animation */
