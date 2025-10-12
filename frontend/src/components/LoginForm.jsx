@@ -9,7 +9,6 @@ export default function LoginForm({ onLoginSuccess }) {
   const [countdown, setCountdown] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const aadharRef = useRef(null);
   const otpRefs = useRef([]);
   const countdownTimer = useRef(null);
 
@@ -19,7 +18,7 @@ export default function LoginForm({ onLoginSuccess }) {
     }
     return () => clearTimeout(countdownTimer.current);
   }, [countdown]);
-
+  
   useEffect(() => {
     if (isSuccess) {
       const transitionTimer = setTimeout(() => {
@@ -69,7 +68,7 @@ export default function LoginForm({ onLoginSuccess }) {
     setOtpValues(newOtp);
     if (value && index < 5) otpRefs.current[index + 1]?.focus();
   };
-
+  
   const handleBackspace = (index, e) => {
     if (e.key === "Backspace" && !otpValues[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
@@ -100,39 +99,69 @@ export default function LoginForm({ onLoginSuccess }) {
     );
   }
 
-  const handleSubmit = isOtpSent ? handleOtpSubmit : handleAadharSubmit;
-
   return (
-    <div className="animate-fadeIn">
+    <>
       <h2 className="text-3xl font-bold text-center text-white mb-2">Secure E-Voting Portal</h2>
       <p className="text-center text-gray-400 mb-8">Verify your identity to proceed.</p>
-      <form onSubmit={handleSubmit}>
-        {!isOtpSent ? (
-          <div className="mb-6 floating-label-group">
-            <input type="text" id="aadhar" className="floating-input" placeholder=" " maxLength="12" value={aadhar} onChange={(e) => setAadhar(e.target.value)} ref={aadharRef} autoComplete="off"/>
-            <label htmlFor="aadhar" className="floating-label">Aadhaar Number</label>
+      
+      {!isOtpSent ? (
+        <form onSubmit={handleAadharSubmit}>
+          <div className="input-group">
+            <input
+              type="text"
+              id="aadhar"
+              maxLength="12"
+              placeholder=" "
+              autoComplete="off"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              required
+              value={aadhar}
+              onChange={(e) => setAadhar(e.target.value)}
+            />
+            <label htmlFor="aadhar">Aadhaar Number</label>
           </div>
-        ) : (
-          <div>
-            <label className="block text-center text-gray-300 font-medium mb-3">Enter 6-Digit OTP</label>
-            <div className="flex justify-center space-x-2">
-              {otpValues.map((val, idx) => (
-                <input key={idx} type="text" maxLength="1" className="otp-input" value={val} ref={(el) => (otpRefs.current[idx] = el)} onChange={(e) => handleOtpChange(idx, e.target.value)} onKeyDown={(e) => handleBackspace(idx, e)} onFocus={(e) => e.target.select()} />
-              ))}
-            </div>
-            <div className="text-right mt-3">
-              <button type="button" onClick={handleResendOtp} disabled={countdown > 0 || isLoading} className="text-sm text-blue-400 hover:underline disabled:text-gray-500 disabled:no-underline">
-                {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}
-              </button>
-            </div>
+          <p className="error">{error}</p>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? <div className="spinner" role="status"></div> : "Send OTP"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleOtpSubmit}>
+          <p className="text-center text-gray-300 mb-4">Enter 6-digit OTP</p>
+          <div className="otp-inputs">
+            {otpValues.map((val, idx) => (
+              <input
+                key={idx}
+                type="text"
+                maxLength="1"
+                inputMode="numeric"
+                value={val}
+                ref={(el) => (otpRefs.current[idx] = el)}
+                onChange={(e) => handleOtpChange(idx, e.target.value)}
+                onKeyDown={(e) => handleBackspace(idx, e)}
+                onFocus={(e) => e.target.select()}
+                className="otp-input"
+              />
+            ))}
           </div>
-        )}
-        <div className="text-red-400 text-sm my-4 h-5 text-center">{error}</div>
-        <button type="submit" disabled={isLoading} className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 flex items-center justify-center text-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-          <span id="button-text">{isOtpSent ? 'Verify & Proceed' : 'Send OTP'}</span>
-        </button>
-      </form>
-    </div>
+          <p className="error">{error}</p>
+          <button type="submit" disabled={isLoading}>
+            {isLoading ? <div className="spinner" role="status"></div> : "Verify & Proceed"}
+          </button>
+          <div className="text-center mt-4">
+            <button
+              type="button"
+              onClick={handleResendOtp}
+              disabled={countdown > 0 || isLoading}
+              className="text-sm bg-transparent w-auto p-0 shadow-none hover:shadow-none hover:bg-transparent text-blue-400 hover:underline disabled:text-gray-500 disabled:no-underline"
+            >
+              {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}
+            </button>
+          </div>
+        </form>
+      )}
+    </>
   );
 }
 

@@ -19,7 +19,7 @@ body, html {
   height: 100%;
 }
 
-/* Glassmorphic container - THIS IS THE FIX */
+/* Glassmorphic container */
 .glass-container {
   position: relative;
   background: rgba(15, 23, 42, 0.7);
@@ -38,21 +38,6 @@ body, html {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-/* Blockchain animation canvas inside the form */
-.blockchain-form-container canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  opacity: 0.15;
-}
-.blockchain-form-container #form-content {
-  position: relative;
-  z-index: 1;
 }
 
 /* Floating labels and inputs */

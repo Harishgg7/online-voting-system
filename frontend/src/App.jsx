@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ParticleBackground from './components/ParticleBackground';
-import BlockchainCanvas from './components/BlockchainCanvas';
+// We don't need the BlockchainCanvas for the form background in this design
 import LoginForm from './components/LoginForm';
 import Home from './components/Home';
 
@@ -9,14 +9,10 @@ function LoginPage({ onLoginSuccess }) {
   return (
     <>
       <ParticleBackground />
-      <div id="main-container" className="min-h-screen flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-2xl shadow-2xl blockchain-form-container">
-          <BlockchainCanvas />
-          <div id="form-content" className="p-8">
-            <LoginForm onLoginSuccess={onLoginSuccess} />
-          </div>
-        </div>
-      </div>
+      {/* The main container applies the glass effect and centers the form */}
+      <main className="glass-container" role="main" aria-label="Secure login form">
+        <LoginForm onLoginSuccess={onLoginSuccess} />
+      </main>
     </>
   );
 }
@@ -30,9 +26,9 @@ function App() {
   };
 
   return (
-    <div>
+    <>
       {isLoggedIn ? <Home /> : <LoginPage onLoginSuccess={handleLoginSuccess} />}
-    </div>
+    </>
   );
 }
 
