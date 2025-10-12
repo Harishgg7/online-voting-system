@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 
-export default function LoginForm() {
-  const navigate = useNavigate();
+// The component now accepts 'onLoginSuccess' as a prop
+export default function LoginForm({ onLoginSuccess }) {
 
   // State management
   const [aadhar, setAadhar] = useState("");
@@ -26,13 +25,15 @@ export default function LoginForm() {
     return () => clearTimeout(countdownTimer.current);
   }, [countdown]);
 
-  // Redirect on success effect
+  // When 'isSuccess' becomes true, we now call the onLoginSuccess function after a delay
   useEffect(() => {
     if (isSuccess) {
-      const redirectTimer = setTimeout(() => navigate('/home'), 2500);
-      return () => clearTimeout(redirectTimer);
+      const transitionTimer = setTimeout(() => {
+        onLoginSuccess(); // Call the function passed from App.jsx
+      }, 2500);
+      return () => clearTimeout(transitionTimer);
     }
-  }, [isSuccess, navigate]);
+  }, [isSuccess, onLoginSuccess]);
 
   const handleAadharSubmit = async () => {
     if (!/^\d{12}$/.test(aadhar)) {
@@ -104,7 +105,7 @@ export default function LoginForm() {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-white mt-4">Verification Successful!</h2>
-        <p className="text-gray-400 mt-2">Redirecting to the home page...</p>
+        <p className="text-gray-400 mt-2">Transitioning to home page...</p>
       </div>
     );
   }
@@ -177,3 +178,4 @@ export default function LoginForm() {
     </div>
   );
 }
+
