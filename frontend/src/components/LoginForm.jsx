@@ -1,9 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-// The component now accepts 'onLoginSuccess' as a prop
 export default function LoginForm({ onLoginSuccess }) {
-
-  // State management
   const [aadhar, setAadhar] = useState("");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -12,12 +9,10 @@ export default function LoginForm({ onLoginSuccess }) {
   const [countdown, setCountdown] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // Refs for input focus
   const aadharRef = useRef(null);
   const otpRefs = useRef([]);
   const countdownTimer = useRef(null);
 
-  // Countdown timer effect
   useEffect(() => {
     if (countdown > 0) {
       countdownTimer.current = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -25,17 +20,17 @@ export default function LoginForm({ onLoginSuccess }) {
     return () => clearTimeout(countdownTimer.current);
   }, [countdown]);
 
-  // When 'isSuccess' becomes true, we now call the onLoginSuccess function after a delay
   useEffect(() => {
     if (isSuccess) {
       const transitionTimer = setTimeout(() => {
-        onLoginSuccess(); // Call the function passed from App.jsx
+        onLoginSuccess();
       }, 2500);
       return () => clearTimeout(transitionTimer);
     }
   }, [isSuccess, onLoginSuccess]);
 
-  const handleAadharSubmit = async () => {
+  const handleAadharSubmit = async (e) => {
+    e.preventDefault();
     if (!/^\d{12}$/.test(aadhar)) {
       setError("Please enter a valid 12-digit Aadhaar number.");
       return;
@@ -48,7 +43,8 @@ export default function LoginForm({ onLoginSuccess }) {
     setCountdown(30);
   };
 
-  const handleOtpSubmit = async () => {
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault();
     if (otpValues.some((val) => val === "")) {
       setError("Please enter the complete 6-digit OTP.");
       return;
@@ -57,7 +53,7 @@ export default function LoginForm({ onLoginSuccess }) {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 1500));
     setIsLoading(false);
-    if (otpValues.join("") === "123456") { // Test OTP
+    if (otpValues.join("") === "123456") {
       setIsSuccess(true);
     } else {
       setError("Invalid OTP. Please try again.");
@@ -66,14 +62,8 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (isLoading) return;
-    isOtpSent ? handleOtpSubmit() : handleAadharSubmit();
-  };
-
   const handleOtpChange = (index, value) => {
-    if (!/^\d*$/.test(value)) return; // Allow only digits
+    if (!/^\d*$/.test(value)) return;
     const newOtp = [...otpValues];
     newOtp[index] = value;
     setOtpValues(newOtp);
@@ -105,74 +95,41 @@ export default function LoginForm({ onLoginSuccess }) {
           </svg>
         </div>
         <h2 className="text-2xl font-bold text-white mt-4">Verification Successful!</h2>
-        <p className="text-gray-400 mt-2">Transitioning to home page...</p>
+        <p className="text-gray-400 mt-2">Redirecting...</p>
       </div>
     );
   }
 
+  const handleSubmit = isOtpSent ? handleOtpSubmit : handleAadharSubmit;
+
   return (
-    <div>
+    <div className="animate-fadeIn">
       <h2 className="text-3xl font-bold text-center text-white mb-2">Secure E-Voting Portal</h2>
       <p className="text-center text-gray-400 mb-8">Verify your identity to proceed.</p>
-
       <form onSubmit={handleSubmit}>
         {!isOtpSent ? (
-          <div className="input-group">
-            <input
-              type="text"
-              id="aadhar"
-              maxLength="12"
-              placeholder=" "
-              autoComplete="off"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              required
-              value={aadhar}
-              onChange={(e) => setAadhar(e.target.value)}
-              ref={aadharRef}
-            />
-            <label htmlFor="aadhar">Aadhaar Number</label>
+          <div className="mb-6 floating-label-group">
+            <input type="text" id="aadhar" className="floating-input" placeholder=" " maxLength="12" value={aadhar} onChange={(e) => setAadhar(e.target.value)} ref={aadharRef} autoComplete="off"/>
+            <label htmlFor="aadhar" className="floating-label">Aadhaar Number</label>
           </div>
         ) : (
           <div>
-            <p className="text-center text-gray-300 mb-4">Enter 6-digit OTP sent to your registered mobile number.</p>
-            <div className="otp-inputs">
+            <label className="block text-center text-gray-300 font-medium mb-3">Enter 6-Digit OTP</label>
+            <div className="flex justify-center space-x-2">
               {otpValues.map((val, idx) => (
-                <input
-                  key={idx}
-                  type="text"
-                  maxLength="1"
-                  inputMode="numeric"
-                  value={val}
-                  ref={(el) => (otpRefs.current[idx] = el)}
-                  onChange={(e) => handleOtpChange(idx, e.target.value)}
-                  onKeyDown={(e) => handleBackspace(idx, e)}
-                  onFocus={(e) => e.target.select()}
-                  className="otp-input"
-                />
+                <input key={idx} type="text" maxLength="1" className="otp-input" value={val} ref={(el) => (otpRefs.current[idx] = el)} onChange={(e) => handleOtpChange(idx, e.target.value)} onKeyDown={(e) => handleBackspace(idx, e)} onFocus={(e) => e.target.select()} />
               ))}
             </div>
-            <div className="text-right mb-4">
-              <button
-                type="button"
-                onClick={handleResendOtp}
-                disabled={countdown > 0 || isLoading}
-                className="text-sm text-blue-400 hover:underline disabled:text-gray-500 disabled:no-underline"
-              >
+            <div className="text-right mt-3">
+              <button type="button" onClick={handleResendOtp} disabled={countdown > 0 || isLoading} className="text-sm text-blue-400 hover:underline disabled:text-gray-500 disabled:no-underline">
                 {countdown > 0 ? `Resend in ${countdown}s` : "Resend OTP"}
               </button>
             </div>
           </div>
         )}
-
-        {error && <p className="error">{error}</p>}
-
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? (
-            <div className="spinner active" role="status" aria-label="Loading"></div>
-          ) : (
-            isOtpSent ? "Verify & Proceed" : "Send OTP"
-          )}
+        <div className="text-red-400 text-sm my-4 h-5 text-center">{error}</div>
+        <button type="submit" disabled={isLoading} className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-300 flex items-center justify-center text-lg font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+          <span id="button-text">{isOtpSent ? 'Verify & Proceed' : 'Send OTP'}</span>
         </button>
       </form>
     </div>

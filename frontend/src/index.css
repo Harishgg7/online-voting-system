@@ -1,10 +1,11 @@
-/* Add these styles to the bottom of your index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-/* Main body and layout */
 body, html {
   height: 100%;
   margin: 0;
-  background: #0f172a;
+  background-color: #0a0a0a;
   font-family: 'Inter', sans-serif;
   display: flex;
   justify-content: center;
@@ -13,151 +14,75 @@ body, html {
   color: #e2e8f0;
 }
 
-/* Glassmorphic container */
-.glass-container {
-  position: relative;
-  background: rgba(15, 23, 42, 0.7);
-  border-radius: 1rem;
-  padding: 2.5rem 3rem;
-  box-shadow: 0 8px 32px rgba(31, 41, 55, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255 255 255 / 0.1);
-  z-index: 10;
+#root {
   width: 100%;
-  max-width: 420px;
+  height: 100%;
 }
 
-/* Floating labels and inputs */
-.input-group {
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.blockchain-form-container {
   position: relative;
-  margin-bottom: 1.8rem;
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
 }
-.input-group input {
+
+.floating-label-group {
+  position: relative;
+}
+.floating-input {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 1rem;
+  border-radius: 0.5rem;
   width: 100%;
-  font-size: 1rem;
-  padding: 1.25rem 1rem 0.5rem 1rem;
   background: transparent;
-  border: none;
-  border-bottom: 2px solid #475569;
-  color: #f8fafc;
-  outline: none;
-  transition: border-color 0.3s ease;
+  color: #ffffff;
+  transition: border-color 0.2s;
 }
-.input-group input:focus {
-  border-color: #3b82f6;
+.floating-label {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: #9ca3af;
+  pointer-events: none;
+  transition: all 0.2s ease-out;
 }
-.input-group input:focus ~ label,
-.input-group input:not(:placeholder-shown) ~ label {
-  top: 0;
+.floating-input:focus + .floating-label,
+.floating-input:not(:placeholder-shown) + .floating-label {
+  top: -0.65rem;
+  left: 0.75rem;
   font-size: 0.75rem;
   color: #3b82f6;
-  font-weight: 600;
+  background-color: #111827;
+  padding: 0 0.25rem;
 }
-.input-group label {
-  position: absolute;
-  top: 1.3rem;
-  left: 1rem;
-  color: #94a3b8;
-  font-size: 1rem;
-  pointer-events: none;
-  transition: all 0.3s ease;
+.floating-input:focus {
+  outline: none;
+  border-color: #3b82f6;
 }
 
-/* Button style */
-button {
-  background: #3b82f6;
-  color: white;
-  width: 100%;
-  padding: 0.85rem;
-  font-weight: 700;
-  border-radius: 0.75rem;
-  font-size: 1.125rem;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
-  min-height: 52px; /* Ensure button height is consistent with/without spinner */
-}
-button:hover:not(:disabled) {
-  background: #2563eb;
-  box-shadow: 0 0 12px #2563ebaa;
-}
-button:disabled {
-  background: #64748b;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-/* Error message */
-.error {
-  color: #ef4444;
-  font-size: 0.875rem;
-  margin-top: -1.2rem;
-  margin-bottom: 1rem;
-  min-height: 1.2rem;
-  text-align: center;
-}
-
-/* OTP inputs container */
-.otp-inputs {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-}
 .otp-input {
   width: 3.5rem;
   height: 3.5rem;
-  font-size: 1.5rem;
-  color: #e0e7ff;
-  background: rgba(30, 41, 59, 0.5);
-  border: 2px solid #475569;
-  border-radius: 0.5rem;
   text-align: center;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  font-size: 1.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .otp-input:focus {
   border-color: #3b82f6;
-  box-shadow: 0 0 10px #3b82f6aa;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
   outline: none;
 }
 
-/* Success Checkmark Animation */
-.checkmark-circle {
-  stroke-dasharray: 166;
-  stroke-dashoffset: 166;
-  stroke-width: 2;
-  stroke-miterlimit: 10;
-  stroke: #4ade80;
-  fill: none;
-  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
-}
-.checkmark-check {
-  transform-origin: 50% 50%;
-  stroke-dasharray: 48;
-  stroke-dashoffset: 48;
-  stroke: #4ade80;
-  stroke-width: 3;
-  fill: none;
-  animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
-}
-@keyframes stroke {
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
+.checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2; stroke-miterlimit: 10; stroke: #4ade80; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+.checkmark-check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
+@keyframes stroke { 100% { stroke-dashoffset: 0; } }
 
-/* Loading spinner */
-.spinner {
-  border: 4px solid rgba(255, 255, 255, 0.3);
-  border-top: 4px solid #ffffff;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  animation: spin 1s linear infinite;
-  margin: 0 auto;
-}
-@keyframes spin {
-  100% {
-    transform: rotate(360deg);
-  }
-}
