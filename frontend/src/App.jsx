@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ParticleBackground from './components/ParticleBackground';
 import LoginForm from './components/LoginForm';
-import Home from './components/Home'; // Optional, only if you want a home page after login
+import Home from './components/Home';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -11,18 +11,22 @@ function App() {
   };
 
   return (
-    <div className="app-root">
+    // We use a React Fragment (<>) here so we don't add extra divs
+    <>
       <ParticleBackground />
       {isLoggedIn ? (
-        // If you have a Home component after login, show it
+        // When logged in, we render the Home component directly.
+        // It's no longer inside the ".app-root" div, so it can scroll freely.
         <Home />
       ) : (
-        // Otherwise show the centered login card
-        <main className="glass-container">
-          <LoginForm onLoginSuccess={handleLoginSuccess} />
-        </main>
+        // When NOT logged in, we use the ".app-root" div to center the login form.
+        <div className="app-root">
+          <main className="glass-container">
+            <LoginForm onLoginSuccess={handleLoginSuccess} />
+          </main>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
