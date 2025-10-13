@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* --- GENERAL APP STYLES --- */
-/* Adjusted to support both centered (login) and scrolling (home) pages */
+/* These styles apply to the whole app and allow for scrolling pages */
 body, html, #root {
   height: 100%;
   width: 100%;
@@ -14,15 +14,18 @@ body, html, #root {
   color: white;
 }
 
-/* --- EXISTING LOGIN FORM STYLES (UNCHANGED) --- */
+/* --- LOGIN-SPECIFIC STYLES --- */
+/* This class is now used ONLY to center the login form */
 .app-root {
   height: 100%;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: hidden; /* Prevents scrolling on the login page */
 }
+
+/* Your existing glassmorphism styles for the login card */
 .glass-container {
   position: relative;
   background: rgba(15, 23, 42, 0.7);
@@ -47,6 +50,8 @@ body, html, #root {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* All your other login form styles (inputs, buttons, etc.) remain unchanged below */
 .input-group {
   position: relative;
   margin-bottom: 1.8rem;
@@ -208,8 +213,6 @@ button:disabled {
 html {
     scroll-behavior: smooth;
 }
-
-/* Party Card Flip Animation */
 .flip-card {
     perspective: 1000px;
     cursor: pointer;
@@ -236,10 +239,9 @@ html {
 .flip-card-back {
     transform: rotateY(180deg);
 }
-
-/* Ensure canvas elements are sized correctly */
 canvas {
     display: block;
     width: 100%;
     height: 100%;
 }
+
