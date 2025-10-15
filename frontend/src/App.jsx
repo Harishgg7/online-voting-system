@@ -4,6 +4,7 @@ import LoginForm from './components/LoginForm';
 import Header from './components/Header';
 import Home from './components/Home';
 import VotePage from './components/VotePage'; 
+import AboutPage from './components/AboutPage';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -19,6 +20,8 @@ function App() {
         return <Home />;
       case 'vote':
         return <VotePage />;
+      case 'about':
+        return <AboutPage />;
       default:
         return <Home />;
     }
