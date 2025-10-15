@@ -52,7 +52,6 @@ const HeroAnimation = () => {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(container.clientWidth, container.clientHeight);
       container.appendChild(renderer.domElement);
-      // Ensure the canvas fills the container exactly
       Object.assign(renderer.domElement.style, {
         position: 'absolute',
         inset: '0',
@@ -134,10 +133,10 @@ const HeroAnimation = () => {
   return <div ref={mountRef} className="relative w-full h-full min-h-[560px] md:min-h-[640px] cursor-grab active:cursor-grabbing" />;
 };
 
-
 // --- Voter Dashboard ---
 const VoterDashboard = ({ user }) => {
-  if (!user) return <div className="p-8 min-h-screen flex items-center justify-center">Loading...</div>;
+  if (!user)
+    return <div className="p-8 min-h-screen flex items-center justify-center">Loading...</div>;
 
   const voteStatusClass = user.hasVoted ? "text-red-400" : "text-green-400";
   const voteStatusText = user.hasVoted ? "Voted" : "Not Voted";
@@ -159,7 +158,11 @@ const VoterDashboard = ({ user }) => {
             </div>
           </div>
           <div className="flex items-center justify-center md:justify-end">
-            <button disabled={buttonDisabled} className="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition disabled:bg-slate-600 disabled:cursor-not-allowed w-full md:w-auto">
+            <button
+              disabled={buttonDisabled}
+              className="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition disabled:bg-slate-600 disabled:cursor-not-allowed w-full md:w-auto"
+              onClick={() => { if (!buttonDisabled) window.location.href = "/vote"; }}
+            >
               {buttonText}
             </button>
           </div>
@@ -169,11 +172,11 @@ const VoterDashboard = ({ user }) => {
   );
 };
 
-
 // --- Party Cards ---
 const PartyCards = ({ parties }) => {
   const [flippedCards, setFlippedCards] = useState([]);
-  if (!parties || parties.length === 0) return <div className="p-8 min-h-screen flex items-center justify-center">Loading parties...</div>;
+  if (!parties || parties.length === 0)
+    return <div className="p-8 min-h-screen flex items-center justify-center">Loading parties...</div>;
 
   const handleCardClick = (index) => {
     setFlippedCards(prev => prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]);
@@ -204,25 +207,41 @@ const PartyCards = ({ parties }) => {
   );
 };
 
-
 // --- Main Home Component ---
 const Home = () => {
   const [user, setUser] = useState(null);
   const [parties, setParties] = useState([]);
 
   useEffect(() => {
-    setUser({
-      name: "Harish G", email: "harish.g@email.com", phone: "+91 9876543210", voterId: "XYZ1234567", hasVoted: false,
-    });
-    setParties([
-      { name: "Vikas Party", symbol: "https://placehold.co/80x80/E2E8F0/4A5568?text=VP", history: "Ruled for 5 years...", agenda: "Promises to expand..." },
-      { name: "Lok Kalyan Dal", symbol: "https://placehold.co/80x80/E2E8F0/4A5568?text=LKD", history: "In opposition...", agenda: "Focuses on social welfare..." },
-      { name: "Jan Shakti Morcha", symbol: "https://placehold.co/80x80/E2E8F0/4A5568?text=JSM", history: "A new coalition...", agenda: "Campaigns on anti-corruption..." },
-      { name: "Rashtriya Ekta Front", symbol: "https://placehold.co/80x80/E2E8F0/4A5568?text=REF", history: "An established party...", agenda: "Prioritizes agricultural support..." }
-    ]);
+    const aadhaar = window.localStorage.getItem("aadhaar");
+
+    if (aadhaar) {
+      fetch(`http://localhost:8000/dashboard?aadhaar=${aadhaar}`)
+        .then(res => res.json())
+        .then(data => {
+          setUser({
+            name: data.name,
+            email: data.email,
+            phone: data.phone,
+            voterId: data.voter_id,
+            hasVoted: data.voting_status === "Voted"
+          });
+        }).catch(() => setUser(null));
+    }
+
+    fetch("http://localhost:8000/parties")
+      .then(res => res.json())
+      .then(data => setParties(
+        data.map(p => ({
+          name: p.name,
+          symbol: p.symbol_url,
+          history: p.history,
+          agenda: p.agenda
+        }))
+      ));
   }, []);
 
-  // Scroll-triggered reveal
+  // Scroll-triggered reveal effects unchanged
   useEffect(() => {
     const observer = new IntersectionObserver(
       entries => {
@@ -239,7 +258,6 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
-  // Fallback: ensure newly rendered elements (like party cards) get observed and revealed
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll('.scroll-animate'));
     const revealInView = () => {
@@ -290,4 +308,3 @@ const Home = () => {
 };
 
 export default Home;
-

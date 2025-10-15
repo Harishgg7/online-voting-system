@@ -77,6 +77,10 @@ export default function LoginForm({ onLoginSuccess }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "OTP verification failed");
+
+      // -------- STORE AADHAAR IN LOCALSTORAGE HERE --------
+      window.localStorage.setItem("aadhaar", aadhar);
+
       setIsSuccess(true);
     } catch (e) {
       setError(e.message);
