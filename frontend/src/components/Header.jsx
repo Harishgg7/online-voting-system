@@ -1,13 +1,25 @@
 import React from 'react';
 
-const Header = () => {
+const Header = ({ currentPage, onNavigate }) => {
+  const getLinkClass = (pageName) => {
+    return currentPage === pageName
+      ? 'bg-blue-600 text-white' // Active class
+      : 'hover:bg-slate-700'; // Default class
+  };
+
   return (
     <header className="bg-slate-800/80 backdrop-blur-sm p-4 flex justify-between items-center shadow-md sticky top-0 z-40">
       <h1 className="text-xl font-bold">Secure Voting Portal</h1>
       <nav className="hidden md:flex items-center gap-2">
-        <button className="nav-link px-4 py-2 rounded-lg bg-blue-600 text-white transition">Home</button>
-        <button className="nav-link px-4 py-2 rounded-lg hover:bg-slate-700 transition">Vote</button>
-        <button className="nav-link px-4 py-2 rounded-lg hover:bg-slate-700 transition">About</button>
+        <button onClick={() => onNavigate('home')} className={`px-4 py-2 rounded-lg transition ${getLinkClass('home')}`}>
+          Home
+        </button>
+        <button onClick={() => onNavigate('vote')} className={`px-4 py-2 rounded-lg transition ${getLinkClass('vote')}`}>
+          Vote
+        </button>
+        <button disabled className={`px-4 py-2 rounded-lg transition text-slate-500 cursor-not-allowed`}>
+          About
+        </button>
       </nav>
       <div className="flex items-center gap-4">
         <span>Welcome, Harish G</span>
