@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import ParticleBackground from './components/ParticleBackground';
+import ParticleBackground from './components/ParticleBackground'; // Optional: keep uncommented to show background animations
 import LoginForm from './components/LoginForm';
 import Home from './components/Home';
 
@@ -11,15 +11,15 @@ function App() {
   };
 
   return (
-    // We use a React Fragment (<>) here so we don't add extra divs
     <>
+      {/* Optional: ParticleBackground animation always visible */}
       <ParticleBackground />
+
       {isLoggedIn ? (
-        // When logged in, we render the Home component directly.
-        // It's no longer inside the ".app-root" div, so it can scroll freely.
+        // Show homepage after login
         <Home />
       ) : (
-        // When NOT logged in, we use the ".app-root" div to center the login form.
+        // Show login form centered with glassmorphic container
         <div className="app-root">
           <main className="glass-container">
             <LoginForm onLoginSuccess={handleLoginSuccess} />
