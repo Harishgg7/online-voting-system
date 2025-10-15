@@ -12,6 +12,49 @@ body, html, #root {
   color: white;
 }
 
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Thin custom scrollbar (palette: slate track, blue thumb) */
+/* Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #3b82f6 #0b1220; /* thumb color, track color */
+}
+/* WebKit */
+body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+body::-webkit-scrollbar-track {
+  background: #0b1220; /* near slate-950 */
+}
+body::-webkit-scrollbar-thumb {
+  background-color: #3b82f6; /* blue-600 */
+  border-radius: 9999px;
+  border: 2px solid #0b1220; /* creates thin appearance */
+}
+body::-webkit-scrollbar-thumb:hover {
+  background-color: #2563eb; /* blue-700 */
+}
+
+/* Scroll-triggered animation utilities */
+.scroll-animate {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.scroll-animate.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+
 /* --- LOGIN-PAGE-ONLY STYLES --- */
 .app-root {
   height: 100vh; /* Always full viewport height */
@@ -286,9 +329,12 @@ canvas,
 .nav-link {
   color: #e2e8f0; /* slate-200 */
   font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
 }
 .nav-link:hover {
   color: #ffffff;
+  background: rgba(148, 163, 184, 0.15);
 }
 .nav-link:focus-visible {
   outline: 2px solid transparent;

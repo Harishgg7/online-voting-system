@@ -103,10 +103,10 @@ const HeroAnimation = () => {
     const animate = () => {
       animationId = requestAnimationFrame(animate);
       if (!isMouseDown && mainBlock) {
-        mainBlock.rotation.y += 0.002;
-        mainBlock.rotation.x += 0.0005;
+        mainBlock.rotation.y += 0.0012;
+        mainBlock.rotation.x += 0.0003;
       }
-      orbitingLocks.forEach((lock, i) => { lock.pivot.rotation.y += 0.005 * (i % 2 === 0 ? 1 : -1.5); });
+      orbitingLocks.forEach((lock, i) => { lock.pivot.rotation.y += 0.003 * (i % 2 === 0 ? 1 : -1.5); });
       renderer.render(scene, camera);
     };
 
@@ -131,7 +131,7 @@ const HeroAnimation = () => {
     };
   }, []);
 
-  return <div ref={mountRef} className="relative w-full h-full min-h-[560px] cursor-grab active:cursor-grabbing" />;
+  return <div ref={mountRef} className="relative w-full h-full min-h-[560px] md:min-h-[640px] cursor-grab active:cursor-grabbing" />;
 };
 
 
@@ -145,10 +145,10 @@ const VoterDashboard = ({ user }) => {
   const buttonText = user.hasVoted ? "Already Voted" : "Proceed to Vote";
 
   return (
-    <section id="voter-dashboard" className="p-8 min-h-screen flex items-center justify-center">
+    <section id="voter-dashboard" className="px-8 py-20 flex items-center justify-center">
       <div className="max-w-4xl w-full">
-        <h2 className="text-4xl font-bold text-center mb-10">Voter Dashboard</h2>
-        <div className="bg-slate-800 p-8 rounded-lg shadow-lg grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <h2 className="text-4xl font-bold text-center mb-10 scroll-animate">Voter Dashboard</h2>
+        <div className="bg-slate-800 p-8 rounded-lg shadow-lg grid grid-cols-1 md:grid-cols-3 gap-6 items-center scroll-animate delay-1">
           <div className="md:col-span-2">
             <h3 className="text-2xl font-bold mb-4">{user.name}</h3>
             <div className="space-y-2 text-slate-300">
@@ -180,11 +180,11 @@ const PartyCards = ({ parties }) => {
   };
 
   return (
-    <section id="party-details" className="p-8 min-h-screen flex flex-col items-center justify-center">
-      <h2 className="text-4xl font-bold text-center mb-10">Participating Parties</h2>
+    <section id="party-details" className="px-8 py-20 flex flex-col items-center justify-center">
+      <h2 className="text-4xl font-bold text-center mb-10 scroll-animate">Participating Parties</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-7xl">
         {parties.map((party, index) => (
-          <div key={index} className="flip-card h-64" onClick={() => handleCardClick(index)}>
+          <div key={index} className="flip-card h-64 scroll-animate" onClick={() => handleCardClick(index)}>
             <div className={`flip-card-inner ${flippedCards.includes(index) ? "flipped" : ""}`}>
               <div className="flip-card-front bg-slate-800 p-6 flex flex-col items-center justify-center text-center shadow-lg">
                 <img src={party.symbol} alt={`${party.name} Symbol`} className="w-20 h-20 mb-4 rounded-full" />
@@ -222,30 +222,63 @@ const Home = () => {
     ]);
   }, []);
 
+  // Scroll-triggered reveal
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    const elements = document.querySelectorAll('.scroll-animate');
+    elements.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Fallback: ensure newly rendered elements (like party cards) get observed and revealed
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll('.scroll-animate'));
+    const revealInView = () => {
+      elements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.9) {
+          el.classList.add('visible');
+        }
+      });
+    };
+    revealInView();
+    window.addEventListener('scroll', revealInView, { passive: true });
+    window.addEventListener('resize', revealInView);
+    return () => {
+      window.removeEventListener('scroll', revealInView);
+      window.removeEventListener('resize', revealInView);
+    };
+  }, [parties]);
+
   return (
     <main className="bg-slate-900">
       <section className="grid grid-cols-1 md:grid-cols-2 items-center justify-center p-8 min-h-screen gap-8">
         {/* Column 1: Hero Text */}
         <div className="text-center md:text-left max-w-2xl">
-          <h2 className="text-5xl md:text-6xl font-bold mb-4">
+          <h2 className="text-5xl md:text-6xl font-bold mb-4 scroll-animate">
             A New Era of Secure & Transparent Voting
           </h2>
-          <p className="text-slate-300 text-lg md:text-xl mb-8">
+          <p className="text-slate-300 text-lg md:text-xl mb-8 scroll-animate delay-1">
             Utilizing blockchain technology and multi-factor biometric authentication to ensure the integrity of every single vote.
           </p>
           <a
             href="#voter-dashboard"
-            className="bg-blue-600 text-white px-10 py-4 rounded-lg text-xl font-semibold hover:bg-blue-700 transition-transform transform hover:scale-105 inline-block"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('voter-dashboard')?.scrollIntoView({ behavior: 'smooth' });
-            }}
+            className="bg-blue-600 text-white px-10 py-4 rounded-lg text-xl font-semibold hover:bg-blue-700 transition-transform transform hover:scale-105 inline-block scroll-animate delay-2"
           >
             Check Your Status
           </a>
         </div>
         {/* Column 2: 3D Animation */}
-        <div className="w-full h-full min-h-[500px]">
+        <div className="relative w-full h-full min-h-[500px] md:min-h-[640px]">
           <HeroAnimation />
         </div>
       </section>
