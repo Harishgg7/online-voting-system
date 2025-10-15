@@ -29,6 +29,7 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   }, [isSuccess, onLoginSuccess]);
 
+  // Aadhaar submit handler: fetch from backend
   const handleAadharSubmit = async (e) => {
     e.preventDefault();
     if (!/^\d{12}$/.test(aadhar)) {
@@ -37,12 +38,26 @@ export default function LoginForm({ onLoginSuccess }) {
     }
     setError("");
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setIsLoading(false);
-    setIsOtpSent(true);
-    setCountdown(30);
+    try {
+      const res = await fetch("http://127.0.0.1:8000/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aadhaar_number: aadhar })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to send OTP");
+      setIsOtpSent(true);
+      setCountdown(30);
+      // For dev/testing, optionally show OTP: 
+      // alert(`Dev OTP: ${data.dev_otp}`);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  // OTP submit handler: verify OTP via backend
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
     if (otpValues.some((val) => val === "")) {
@@ -51,17 +66,28 @@ export default function LoginForm({ onLoginSuccess }) {
     }
     setError("");
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setIsLoading(false);
-    if (otpValues.join("") === "123456") {
+    try {
+      const res = await fetch("http://127.0.0.1:8000/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aadhaar_number: aadhar,
+          otp: otpValues.join("")
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "OTP verification failed");
       setIsSuccess(true);
-    } else {
-      setError("Invalid OTP. Please try again.");
+    } catch (e) {
+      setError(e.message);
       setOtpValues(Array(6).fill(""));
       otpRefs.current[0]?.focus();
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  // OTP input logic
   const handleOtpChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
     const newOtp = [...otpValues];
@@ -69,20 +95,31 @@ export default function LoginForm({ onLoginSuccess }) {
     setOtpValues(newOtp);
     if (value && index < 5) otpRefs.current[index + 1]?.focus();
   };
-  
   const handleBackspace = (index, e) => {
     if (e.key === "Backspace" && !otpValues[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
     }
   };
 
+  // Resend OTP handler
   const handleResendOtp = async () => {
     if (countdown > 0 || isLoading) return;
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 1500));
-    setCountdown(30);
-    setIsLoading(false);
-    setError("");
+    try {
+      const res = await fetch("http://127.0.0.1:8000/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aadhaar_number: aadhar })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Failed to resend OTP");
+      setCountdown(30);
+      setError(""); // Clear any past errors
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isSuccess) {
@@ -90,7 +127,7 @@ export default function LoginForm({ onLoginSuccess }) {
       <div className="text-center">
         <div className="mx-auto h-24 w-24">
           <svg className="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-          <circle className="checkmark-circle" cx="26" cy="26" r="25"/>
+            <circle className="checkmark-circle" cx="26" cy="26" r="25"/>
             <path className="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
           </svg>
         </div>
@@ -101,7 +138,6 @@ export default function LoginForm({ onLoginSuccess }) {
   }
 
   return (
-    // Card: animated blocks, grid overlay, and form content
     <div className="relative overflow-hidden">
       <BlockchainCanvas />
       <div className="absolute grid-overlay inset-0 pointer-events-none"></div>
