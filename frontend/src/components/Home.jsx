@@ -3,6 +3,7 @@ import * as THREE from "three";
 
 // --- Hero Animation Component ---
 const HeroAnimation = () => {
+  // Your existing HeroAnimation implementation (unchanged)
   const mountRef = useRef(null);
 
   useEffect(() => {
@@ -134,7 +135,7 @@ const HeroAnimation = () => {
 };
 
 // --- Voter Dashboard ---
-const VoterDashboard = ({ user }) => {
+const VoterDashboard = ({ user, onNavigate }) => {
   if (!user)
     return <div className="p-8 min-h-screen flex items-center justify-center">Loading...</div>;
 
@@ -142,6 +143,12 @@ const VoterDashboard = ({ user }) => {
   const voteStatusText = user.hasVoted ? "Voted" : "Not Voted";
   const buttonDisabled = user.hasVoted;
   const buttonText = user.hasVoted ? "Already Voted" : "Proceed to Vote";
+
+  const handleProceedToVote = () => {
+    if (!buttonDisabled) {
+      onNavigate("vote");
+    }
+  };
 
   return (
     <section id="voter-dashboard" className="px-8 py-20 flex items-center justify-center">
@@ -161,7 +168,7 @@ const VoterDashboard = ({ user }) => {
             <button
               disabled={buttonDisabled}
               className="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition disabled:bg-slate-600 disabled:cursor-not-allowed w-full md:w-auto"
-              onClick={() => { if (!buttonDisabled) window.location.href = "/vote"; }}
+              onClick={handleProceedToVote}
             >
               {buttonText}
             </button>
@@ -174,7 +181,7 @@ const VoterDashboard = ({ user }) => {
 
 // --- Party Cards ---
 const PartyCards = ({ parties }) => {
-  const [flippedCards, setFlippedCards] = useState([]);
+  const [flippedCards, setFlippedCards] = React.useState([]);
   if (!parties || parties.length === 0)
     return <div className="p-8 min-h-screen flex items-center justify-center">Loading parties...</div>;
 
@@ -208,11 +215,11 @@ const PartyCards = ({ parties }) => {
 };
 
 // --- Main Home Component ---
-const Home = () => {
-  const [user, setUser] = useState(null);
-  const [parties, setParties] = useState([]);
+const Home = ({ onNavigate }) => {
+  const [user, setUser] = React.useState(null);
+  const [parties, setParties] = React.useState([]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const aadhaar = window.localStorage.getItem("aadhaar");
 
     if (aadhaar) {
@@ -242,7 +249,7 @@ const Home = () => {
   }, []);
 
   // Scroll-triggered reveal effects unchanged
-  useEffect(() => {
+  React.useEffect(() => {
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
@@ -258,7 +265,7 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const elements = Array.from(document.querySelectorAll('.scroll-animate'));
     const revealInView = () => {
       elements.forEach(el => {
@@ -301,7 +308,7 @@ const Home = () => {
         </div>
       </section>
 
-      <VoterDashboard user={user} />
+      <VoterDashboard user={user} onNavigate={onNavigate} />
       <PartyCards parties={parties} />
     </main>
   );

@@ -17,13 +17,13 @@ function App() {
   const renderCurrentPage = () => {
     switch (currentPage) {
       case 'home':
-        return <Home />;
+        return <Home onNavigate={setCurrentPage} />;  // Pass onNavigate here
       case 'vote':
         return <VotePage />;
       case 'about':
         return <AboutPage />;
       default:
-        return <Home />;
+        return <Home onNavigate={setCurrentPage} />;
     }
   };
 
@@ -49,4 +49,3 @@ function App() {
 }
 
 export default App;
-
