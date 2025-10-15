@@ -29,7 +29,6 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   }, [isSuccess, onLoginSuccess]);
 
-  // Aadhaar submit handler: fetch from backend
   const handleAadharSubmit = async (e) => {
     e.preventDefault();
     if (!/^\d{12}$/.test(aadhar)) {
@@ -57,7 +56,6 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   };
 
-  // OTP submit handler: verify OTP via backend
   const handleOtpSubmit = async (e) => {
     e.preventDefault();
     if (otpValues.some((val) => val === "")) {
@@ -78,8 +76,9 @@ export default function LoginForm({ onLoginSuccess }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "OTP verification failed");
 
-      // -------- STORE AADHAAR IN LOCALSTORAGE HERE --------
+      // Store Aadhaar and userName in localStorage for global use
       window.localStorage.setItem("aadhaar", aadhar);
+      window.localStorage.setItem("userName", data.name);
 
       setIsSuccess(true);
     } catch (e) {
@@ -91,7 +90,6 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   };
 
-  // OTP input logic
   const handleOtpChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
     const newOtp = [...otpValues];
@@ -105,7 +103,6 @@ export default function LoginForm({ onLoginSuccess }) {
     }
   };
 
-  // Resend OTP handler
   const handleResendOtp = async () => {
     if (countdown > 0 || isLoading) return;
     setIsLoading(true);
@@ -118,7 +115,7 @@ export default function LoginForm({ onLoginSuccess }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Failed to resend OTP");
       setCountdown(30);
-      setError(""); // Clear any past errors
+      setError("");
     } catch (e) {
       setError(e.message);
     } finally {
