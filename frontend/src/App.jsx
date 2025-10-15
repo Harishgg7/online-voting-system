@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import ParticleBackground from './components/ParticleBackground'; // Optional: keep uncommented to show background animations
-import LoginForm from './components/LoginForm';
-import Home from './components/Home';
+import ParticleBackground from './components/ParticleBackground.jsx';
+import LoginForm from './components/LoginForm.jsx';
+import Header from './components/Header.jsx';
+import Home from './components/Home.jsx';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -12,22 +13,24 @@ function App() {
 
   return (
     <>
-      {/* Optional: ParticleBackground animation always visible */}
-      <ParticleBackground />
-
       {isLoggedIn ? (
-        // Show homepage after login
-        <Home />
+        <>
+          <Header />
+          <Home />
+        </>
       ) : (
-        // Show login form centered with glassmorphic container
-        <div className="app-root">
-          <main className="glass-container">
-            <LoginForm onLoginSuccess={handleLoginSuccess} />
-          </main>
-        </div>
+        <>
+          <ParticleBackground />
+          <div className="app-root">
+            <main className="glass-container">
+              <LoginForm onLoginSuccess={handleLoginSuccess} />
+            </main>
+          </div>
+        </>
       )}
     </>
   );
 }
 
 export default App;
+
