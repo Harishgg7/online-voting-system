@@ -9,6 +9,13 @@ def get_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+def get_user_by_aadhaar(aadhaar: str):
+    conn = get_connection()
+    c = conn.cursor()
+    c.execute("SELECT * FROM users WHERE aadhar = ?", (aadhaar,))
+    user = c.fetchone()
+    conn.close()
+    return user
 
 def create_tables():
     print("Creating tables if they don't exist...")
