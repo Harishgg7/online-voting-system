@@ -1,14 +1,5 @@
 import React, { useState, useEffect } from 'react';
 
-// --- MOCK DATA ---
-const candidates = [
-  { id: 1, name: 'Aarav Sharma', party: 'Vikas Party', photo: 'https://placehold.co/100x100/E2E8F0/4A5568?text=AS', symbol: 'https://placehold.co/40x40/E2E8F0/4A5568?text=VP' },
-  { id: 2, name: 'Priya Patel', party: 'Lok Kalyan Dal', photo: 'https://placehold.co/100x100/E2E8F0/4A5568?text=PP', symbol: 'https://placehold.co/40x40/E2E8F0/4A5568?text=LKD' },
-  { id: 3, name: 'Rohan Singh', party: 'Jan Shakti Morcha', photo: 'https://placehold.co/100x100/E2E8F0/4A5568?text=RS', symbol: 'https://placehold.co/40x40/E2E8F0/4A5568?text=JSM' },
-  { id: 4, name: 'Sanjay Verma', party: 'Rashtriya Ekta Front', photo: 'https://placehold.co/100x100/E2E8F0/4A5568?text=SV', symbol: 'https://placehold.co/40x40/E2E8F0/4A5568?text=REF' },
-];
-
-// --- MODAL COMPONENT ---
 const Modal = ({ state, selectedCandidate, onAction }) => {
   if (state === 'closed') return null;
 
@@ -59,26 +50,64 @@ const Modal = ({ state, selectedCandidate, onAction }) => {
   );
 };
 
-
-// --- VOTE PAGE COMPONENT ---
 const VotePage = () => {
+  const [candidates, setCandidates] = useState([]);
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [hasVoted, setHasVoted] = useState(false);
-  const [modalState, setModalState] = useState('closed'); // 'closed', 'confirm', 'verifying', 'casting', 'success'
+  const [modalState, setModalState] = useState('closed');
+
+  useEffect(() => {
+    // Fetch candidates from backend API
+    fetch("http://localhost:8000/candidates")
+      .then(res => res.json())
+      .then(data => setCandidates(data))
+      .catch(() => {
+        setCandidates([]);
+      });
+  }, []);
 
   const selectedCandidate = candidates.find(c => c.id === selectedCandidateId);
 
   const handleModalAction = (action) => {
-    if (action === 'close') setModalState('closed');
+    if (action === 'close') {
+      setModalState('closed');
+    }
     if (action === 'verify') {
       setModalState('verifying');
-      setTimeout(() => setModalState('casting'), 3000); // Simulate verification
-      setTimeout(() => setModalState('success'), 6000); // Simulate casting
+      setTimeout(() => setModalState('casting'), 3000); // Simulate Verification
       setTimeout(() => {
-        setModalState('closed');
-        setHasVoted(true);
-      }, 9000); // Close modal and finalize vote
+        castVote();
+      }, 6000); // Then actually cast vote
     }
+  };
+
+  const castVote = () => {
+    const aadhaar = window.localStorage.getItem("aadhaar");
+    if (!aadhaar || !selectedCandidateId) {
+      alert("Invalid Aadhaar or no candidate selected.");
+      setModalState('closed');
+      return;
+    }
+
+    fetch("http://localhost:8000/vote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ aadhaar, candidate_id: selectedCandidateId }),
+    })
+    .then(async (res) => {
+      if (res.ok) {
+        setModalState('success');
+        setHasVoted(true);
+      } else {
+        const data = await res.json();
+        alert(data.detail || "Failed to cast vote");
+        setModalState('closed');
+      }
+    })
+    .catch(() => {
+      alert("Network error casting vote");
+      setModalState('closed');
+    });
   };
 
   const renderActionPanel = () => {
@@ -100,7 +129,7 @@ const VotePage = () => {
     return (
       <div className="text-center">
         <p className="mb-4 text-white">You have selected:</p>
-        <img src={selectedCandidate.photo} alt={selectedCandidate.name} className="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-blue-500"/>
+        <img src={selectedCandidate.photo_url} alt={selectedCandidate.name} className="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-blue-500"/>
         <h3 className="text-2xl font-bold text-white">{selectedCandidate.name}</h3>
         <p className="text-slate-400 mb-8">{selectedCandidate.party}</p>
         <button onClick={() => setModalState('confirm')} className="w-full py-3 bg-green-600 rounded-lg text-lg font-semibold hover:bg-green-700 transition">
@@ -132,12 +161,12 @@ const VotePage = () => {
                   return (
                     <label key={candidate.id} className={`flex items-center p-4 rounded-lg border-2 transition cursor-pointer ${isSelected ? "bg-blue-900 border-blue-500" : "bg-slate-700 border-transparent hover:border-slate-500"}`}>
                       <input type="radio" name="candidate" className="h-6 w-6 mr-6" checked={isSelected} onChange={() => setSelectedCandidateId(candidate.id)} />
-                      <img src={candidate.photo} alt={candidate.name} className="w-16 h-16 rounded-full" />
+                      <img src={candidate.photo_url} alt={candidate.name} className="w-16 h-16 rounded-full" />
                       <div className="ml-4 flex-grow">
                         <p className="text-lg font-bold text-white">{candidate.name}</p>
                         <p className="text-slate-400">{candidate.party}</p>
                       </div>
-                      <img src={candidate.symbol} alt={`${candidate.party} symbol`} className="w-12 h-12" />
+                      <img src={candidate.symbol_url} alt={`${candidate.party} symbol`} className="w-12 h-12" />
                     </label>
                   );
                 })}
@@ -155,4 +184,3 @@ const VotePage = () => {
 };
 
 export default VotePage;
-
