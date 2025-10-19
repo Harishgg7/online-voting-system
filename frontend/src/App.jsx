@@ -19,7 +19,7 @@ function App() {
       case 'home':
         return <Home onNavigate={setCurrentPage} />;  // Pass onNavigate here
       case 'vote':
-        return <VotePage />;
+        return <VotePage onNavigate={setCurrentPage} />;
       case 'about':
         return <AboutPage />;
       default:

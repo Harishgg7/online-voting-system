@@ -43,6 +43,12 @@ const Header = ({ currentPage, onNavigate }) => {
             // On logout clear stored user info and reload page or navigate to login
             window.localStorage.removeItem("aadhaar");
             window.localStorage.removeItem("userName");
+            // Also clear any liveness flags
+            try {
+              window.localStorage.removeItem("livenessVerified");
+            } catch (_) {
+              // ignore storage errors
+            }
             window.location.href = "/login"; // Adjust login route as needed
           }}
         >

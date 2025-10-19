@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import IrisMovementVerifier from './IrisMovementVerifier'; // Import the iris verifier component
 
 const Modal = ({ state, selectedCandidate, onAction }) => {
   if (state === 'closed') return null;
@@ -15,29 +16,23 @@ const Modal = ({ state, selectedCandidate, onAction }) => {
       </>
     ),
     verifying: (
+      <IrisMovementVerifier onVerified={() => onAction('verified')} />
+    ),
+    casting: (
       <>
         <div className="animate-pulse text-center">
-            <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" className="text-5xl mx-auto mb-4 text-blue-400" xmlns="http://www.w3.org/2000/svg"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <h3 className="text-2xl font-bold mb-2">Biometric Verification</h3>
-            <p className="text-slate-300">Simulating facial and liveness scan...</p>
+          <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" className="text-5xl mx-auto mb-4 text-yellow-400" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"></path><path d="M14 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M22 12A10 10 0 0 0 12 2"></path><path d="M22 12h-4"></path></svg>
+          <h3 className="text-2xl font-bold mb-2">Casting Vote</h3>
+          <p className="text-slate-300">Securing your vote on the blockchain...</p>
         </div>
       </>
     ),
-    casting: (
-        <>
-            <div className="animate-pulse text-center">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" className="text-5xl mx-auto mb-4 text-yellow-400" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"></path><path d="M14 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path><path d="M22 12A10 10 0 0 0 12 2"></path><path d="M22 12h-4"></path></svg>
-                <h3 className="text-2xl font-bold mb-2">Casting Vote</h3>
-                <p className="text-slate-300">Securing your vote on the blockchain...</p>
-            </div>
-        </>
-    ),
     success: (
-        <div className="text-center">
-            <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 24 24" className="text-5xl mx-auto mb-4 text-green-500" xmlns="http://www.w3.org/2000/svg"><path d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M10.999,17l-4-4l1.414-1.414L10.999,14.172l5.586-5.586L18,10L10.999,17z"></path></svg>
-            <h3 className="text-2xl font-bold mb-2">Vote Cast Successfully!</h3>
-            <p className="text-slate-300">Thank you for participating.</p>
-        </div>
+      <div className="text-center">
+        <svg stroke="currentColor" fill="currentColor" strokeWidth="0" viewBox="0 0 24 24" className="text-5xl mx-auto mb-4 text-green-500" xmlns="http://www.w3.org/2000/svg"><path d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M10.999,17l-4-4l1.414-1.414L10.999,14.172l5.586-5.586L18,10L10.999,17z"></path></svg>
+        <h3 className="text-2xl font-bold mb-2">Vote Cast Successfully!</h3>
+        <p className="text-slate-300">Thank you for participating.</p>
+      </div>
     )
   };
 
@@ -50,7 +45,8 @@ const Modal = ({ state, selectedCandidate, onAction }) => {
   );
 };
 
-const VotePage = () => {
+
+const VotePage = ({ onNavigate }) => {
   const [candidates, setCandidates] = useState([]);
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [hasVoted, setHasVoted] = useState(false);
@@ -74,15 +70,30 @@ const VotePage = () => {
     }
     if (action === 'verify') {
       setModalState('verifying');
-      setTimeout(() => setModalState('casting'), 3000); // Simulate Verification
+    }
+    if (action === 'verified') {
+      // Mark liveness as verified locally; can be used by future backend updates
+      try {
+        window.localStorage.setItem('livenessVerified', 'true');
+      } catch (_) {
+        // ignore storage errors
+      }
+      setModalState('casting');
       setTimeout(() => {
         castVote();
-      }, 6000); // Then actually cast vote
+      }, 3000); // delay to simulate casting process
     }
   };
 
+
   const castVote = () => {
     const aadhaar = window.localStorage.getItem("aadhaar");
+    const livenessVerified = window.localStorage.getItem('livenessVerified') === 'true';
+    if (!livenessVerified) {
+      alert("Please complete iris verification before casting your vote.");
+      setModalState('closed');
+      return;
+    }
     if (!aadhaar || !selectedCandidateId) {
       alert("Invalid Aadhaar or no candidate selected.");
       setModalState('closed');
@@ -94,20 +105,32 @@ const VotePage = () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ aadhaar, candidate_id: selectedCandidateId }),
     })
-    .then(async (res) => {
-      if (res.ok) {
-        setModalState('success');
-        setHasVoted(true);
-      } else {
-        const data = await res.json();
-        alert(data.detail || "Failed to cast vote");
+      .then(async (res) => {
+        if (res.ok) {
+          setModalState('success');
+          setHasVoted(true);
+          // Clear liveness flag after successful vote
+          try {
+            window.localStorage.removeItem('livenessVerified');
+          } catch (_) {
+            // ignore storage errors
+          }
+          // After a brief success state, navigate to homepage
+          setTimeout(() => {
+            if (onNavigate) {
+              onNavigate('home');
+            }
+          }, 2000);
+        } else {
+          const data = await res.json();
+          alert(data.detail || "Failed to cast vote");
+          setModalState('closed');
+        }
+      })
+      .catch(() => {
+        alert("Network error casting vote");
         setModalState('closed');
-      }
-    })
-    .catch(() => {
-      alert("Network error casting vote");
-      setModalState('closed');
-    });
+      });
   };
 
   const renderActionPanel = () => {
@@ -129,7 +152,7 @@ const VotePage = () => {
     return (
       <div className="text-center">
         <p className="mb-4 text-white">You have selected:</p>
-        <img src={selectedCandidate.photo_url} alt={selectedCandidate.name} className="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-blue-500"/>
+        <img src={selectedCandidate.photo_url} alt={selectedCandidate.name} className="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-blue-500" />
         <h3 className="text-2xl font-bold text-white">{selectedCandidate.name}</h3>
         <p className="text-slate-400 mb-8">{selectedCandidate.party}</p>
         <button onClick={() => setModalState('confirm')} className="w-full py-3 bg-green-600 rounded-lg text-lg font-semibold hover:bg-green-700 transition">
