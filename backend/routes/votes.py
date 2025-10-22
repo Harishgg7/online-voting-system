@@ -1,25 +1,24 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from backend.db import get_connection 
-# FIX: Import the initialized blockchain controller from the dedicated service module
-from ..blockchain_service import blockchain_controller
+# REMOVE THIS LINE:
+# from ..blockchain_service import blockchain_controller
 
 import hashlib
-import os # For salt generation (optional but good practice)
-from web3 import Web3 # Used for formatting
+import os
+from web3 import Web3
+
 
 router = APIRouter()
 
+
 class VoteRequest(BaseModel):
-    # Using 'aadhaar' as the input, which will be hashed for blockchain
     aadhaar: str
     candidate_id: int
 
-# --- Helper Function for Hashing (Critical for Blockchain ID) ---
 
-# NOTE: In a production system, you would use a secret salt stored securely 
-# to make this hash unique across election instances.
 SALT = os.environ.get("VOTER_HASH_SALT", "my_secret_voting_salt_2025")
+
 
 def get_voter_hash_bytes32(aadhaar: str) -> str:
     """
@@ -27,21 +26,15 @@ def get_voter_hash_bytes32(aadhaar: str) -> str:
     formatted as a 0x-prefixed hex string for use as bytes32 in Solidity.
     """
     data_to_hash = (aadhaar + SALT).encode('utf-8')
-    # Generate SHA-256 hash
     sha256 = hashlib.sha256(data_to_hash).hexdigest()
-    # Return as 0x-prefixed hex string (Solidity bytes32 format)
     return '0x' + sha256
 
 
-# --- Routes ---
-
 @router.get("/candidates")
 def get_candidates():
-    # This route remains largely the same, relying on the local database for display data.
     conn = get_connection()
     c = conn.cursor()
     
-    # We assume 'candidates' table ID matches the blockchain's candidate ID
     c.execute("""
         SELECT parties.id, parties.name, parties.symbol_url, parties.history, parties.agenda
         FROM parties
@@ -50,8 +43,12 @@ def get_candidates():
     conn.close()
     return candidates
 
+
 @router.post("/vote")
 def cast_vote(vote: VoteRequest):
+    # FIX: Import blockchain_controller inside the function to get the updated value
+    from backend.blockchain_service import blockchain_controller
+    
     if not blockchain_controller:
         raise HTTPException(status_code=503, detail="Blockchain service is unavailable.")
         
@@ -75,7 +72,6 @@ def cast_vote(vote: VoteRequest):
         raise HTTPException(status_code=400, detail="User has already voted")
     
     # Validate candidate ID (must exist in the local DB and therefore on the chain)
-    # Note: Assuming the local table 'parties' is being used for candidates
     c.execute("SELECT id FROM parties WHERE id = ?", (vote.candidate_id,))
     candidate = c.fetchone()
     if not candidate:
@@ -88,14 +84,14 @@ def cast_vote(vote: VoteRequest):
     tx_hash = None
     try:
         # The cast_vote function handles signing and sending the transaction
+        print(f"[Vote Route] Calling blockchain_controller.cast_vote with hash: {voter_id_hash[:10]}... and candidate: {vote.candidate_id}")
         tx_hash = blockchain_controller.cast_vote(voter_id_hash, vote.candidate_id)
+        print(f"[Vote Route] Blockchain transaction successful: {tx_hash}")
         
     except Exception as e:
         # Check for specific Solidity revert messages from the transaction receipt
         error_message = str(e)
         if "Voter has already cast a ballot" in error_message:
-            # Although we checked locally, the blockchain is the source of truth
-            # Update local DB just in case, then return error
             c.execute("UPDATE users SET voting_status = 'Voted' WHERE id = ?", (local_user_id,))
             conn.commit()
             conn.close()
@@ -116,10 +112,9 @@ def cast_vote(vote: VoteRequest):
                   (local_user_id, vote.candidate_id, tx_hash))
         
         conn.commit()
+        print(f"[Vote Route] Local database updated successfully")
         
     except Exception as e:
-        # Critical error: Vote recorded on blockchain, but local DB update failed.
-        # This needs urgent attention but the vote itself is secure.
         print(f"CRITICAL WARNING: Local DB update failed AFTER blockchain vote! Tx: {tx_hash}, Error: {e}")
         conn.rollback()
         conn.close()
